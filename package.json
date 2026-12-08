@@ -1,11 +1,15 @@
 {
   "name": "imara",
-  "version": "0.4.0",
+  "version": "0.5.2",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "serve": "npx serve web",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "build:single": "npx esbuild web/js/main.js --bundle --format=esm --external:https://* --outfile=dist/app.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
   }
 }

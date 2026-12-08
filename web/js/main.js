@@ -1,9 +1,10 @@
 // UI controller. Talks to the backend only through api.js.
 import * as api from "./api.js";
 import { money, usd, quote, esc, CATEGORIES, inCategory, placeholderFor } from "./format.js";
+import { detectCountry, phoneHint, countryLabel } from "./countries.js";
 
 const $ = id => document.getElementById(id);
-const S = { signup: false, uid: null, profile: null, countries: [], curMap: {}, services: [], svc: null, fee: 0.01, txs: [], idem: crypto.randomUUID() };
+const S = { signup: false, recovering: false, autoCountry: "", uid: null, profile: null, countries: [], curMap: {}, services: [], svc: null, fee: 0.01, txs: [], idem: crypto.randomUUID() };
 const cur = () => S.curMap[S.profile.currency];
 const newKey = () => { S.idem = crypto.randomUUID(); };
 const toast = m => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200); };
@@ -13,20 +14,36 @@ const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(
 const setDial = () => {
   const c = S.countries.find(x => x.code === $("country").value);
   $("phone").placeholder = c ? c.dial + " …" : "Phone (optional)";
-  $("curNote").textContent = c ? `Your balance is kept in USD. You pay bills in ${c.currency}.` : "";
+  $("curNote").textContent = !c
+    ? "Choose where you live. This sets the currency you pay bills in, and it can’t be changed later."
+    : `You will pay bills in ${c.currency}. ${S.autoCountry === c.code ? "We guessed this from your device, so please check it. " : ""}It can’t be changed later.`;
+  checkPhone();
 };
-async function loadCountries() {
-  S.countries = await api.listCountries();
-  $("country").innerHTML = S.countries.map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("");
-  setDial();
+function checkPhone() {
+  const m = phoneHint($("phone").value, $("country").value, S.countries), n = $("phoneNote");
+  n.innerHTML = m ? `That number starts with ${esc(m.dial)}, which is ${esc(m.name)}.<button type="button" class="lk" id="swC">Use ${esc(m.name)}</button>` : "";
+  if (m) $("swC").onclick = () => { $("country").value = m.code; setDial(); };
 }
+function fillCountries() {
+  const auto = detectCountry(Intl.DateTimeFormat().resolvedOptions().timeZone, S.countries);
+  $("country").innerHTML = `<option value="">Select your country</option>` + S.countries.map(c => `<option value="${esc(c.code)}">${esc(countryLabel(c))}</option>`).join("");
+  S.autoCountry = auto; $("country").value = auto; $("retryC").hidden = true; setDial();
+}
+async function loadCountries() {
+  $("curNote").textContent = "Loading countries…"; $("retryC").hidden = true;
+  try { S.countries = await api.listCountries(); if (!S.countries.length) throw new Error("empty"); fillCountries(); }
+  catch { $("country").innerHTML = `<option value="">Countries unavailable</option>`; $("curNote").textContent = ""; $("retryC").hidden = false; }
+}
+$("retryC").onclick = loadCountries;
 $("country").onchange = setDial;
+$("phone").addEventListener("input", checkPhone);
 $("toggle").onclick = () => {
   S.signup = !S.signup;
   $("signupFields").hidden = !S.signup;
   $("authBtn").textContent = S.signup ? "Create account" : "Log in";
   $("toggle").textContent = S.signup ? "Already have an account? Log in" : "New here? Create an account";
   $("pw").autocomplete = S.signup ? "new-password" : "current-password";
+  $("forgot").hidden = S.signup;
   $("authMsg").textContent = "";
 };
 $("authBtn").onclick = async () => {
@@ -36,6 +53,7 @@ $("authBtn").onclick = async () => {
     if (S.signup) {
       const fullName = $("fullName").value.trim();
       if (fullName.length < 2) throw new Error("Enter your full name");
+      if (!$("country").value) throw new Error("Choose your country");
       if (pw.length < 8) throw new Error("Use a password with at least 8 characters");
       const d = await api.signUp({ email, password: pw, fullName, country: $("country").value, phone: $("phone").value.trim() });
       if (!d.session) { m.className = "msg good"; m.textContent = "Check your email to confirm your account, then log in."; return; }
@@ -44,6 +62,17 @@ $("authBtn").onclick = async () => {
   } catch (e) {
     m.textContent = /database error/i.test(e.message) ? "Sign-up failed. Check your details and try again." : e.message;
   } finally { btn.disabled = false; }
+};
+$("forgot").onclick = guard(async () => {
+  const email = $("email").value.trim(), m = $("authMsg");
+  if (!email) { m.className = "msg"; m.textContent = "Enter your email above first."; return; }
+  await api.resetPassword(email);
+  m.className = "msg good"; m.textContent = "If an account exists for that email, a reset link is on its way.";
+});
+$("npBtn").onclick = async () => {
+  const pw = $("np").value, m = $("npMsg");
+  if (pw.length < 8) { m.textContent = "Use at least 8 characters"; return; }
+  try { await api.updatePassword(pw); location.replace(location.pathname); } catch (e) { m.textContent = e.message; }
 };
 $("out").onclick = () => api.signOut();
 
@@ -149,9 +178,28 @@ async function boot() {
   S.cat = "airtime"; homeCats(); setCat(S.cat);
   await refresh(); setView("Home");
 }
-api.onSession(guard(async session => {
+// A failed load must never leave a hollow screen: say what happened and offer a way out.
+async function bootSafe() {
+  const nav = document.querySelector("nav"); $("bootErr").hidden = true;
+  try { await boot(); nav.hidden = false; }
+  catch (e) {
+    S.uid = null; nav.hidden = true;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    const m = String(e.message || e);
+    const why = /profile/i.test(m) ? "Your account is missing its profile, so we can’t show your wallet. This is a setup problem, not something you did."
+      : /fetch|network|failed to/i.test(m) ? "We couldn’t reach the server. Check your connection and try again."
+      : "Something went wrong while loading your wallet.";
+    $("bootMsg").innerHTML = `${esc(why)}<small>Technical detail: ${esc(m)}</small>`;
+    $("bootErr").hidden = false;
+  }
+}
+$("bootRetry").onclick = () => location.reload();
+$("bootOut").onclick = () => api.signOut();
+api.onSession(guard(async (session, ev) => {
+  if (S.recovering) return;
+  if (ev === "PASSWORD_RECOVERY") { S.recovering = true; $("welcome").hidden = true; $("app").hidden = true; $("reset").hidden = false; return; }
   $("welcome").hidden = !!session; $("app").hidden = !session;
   if (!session) { S.uid = null; if (!S.countries.length) await loadCountries(); return; }
   if (S.uid === session.user.id) return;
-  S.uid = session.user.id; await boot();
+  S.uid = session.user.id; await bootSafe();
 }));

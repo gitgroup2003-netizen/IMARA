@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { quote, money, usd, esc, round2, CATEGORIES, inCategory, placeholderFor } from "../js/format.js";
+import { quote, money, usd, esc, round2, CATEGORIES, inCategory, placeholderFor, segments } from "../js/format.js";
 
 test("quote converts local currency to USD and adds the fee", () => {
   assert.deepEqual(quote(13000, 130, 0.01), { base: 100, fee: 1, total: 101 });
@@ -23,4 +23,11 @@ test("placeholder depends on the input type", () => {
   assert.equal(placeholderFor("email", "+254"), "you@example.com");
   assert.equal(placeholderFor("phone", "+254"), "+254 …");
   assert.equal(placeholderFor("number", "+254"), "Number on your bill");
+});
+
+test("spending segments are sorted and add up to 100%", () => {
+  const s = segments({ Water: 1, Netflix: 3 });
+  assert.deepEqual(s.map(x => x.label), ["Netflix", "Water"]);
+  assert.equal(s.reduce((a, x) => a + x.pct, 0), 100);
+  assert.deepEqual(segments({}), []);
 });

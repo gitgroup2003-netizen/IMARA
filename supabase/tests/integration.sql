@@ -83,3 +83,22 @@ set role service_role;
 select t.expect_fail($q$select public.set_rate('KES',200,'test')$q$, 'too large');
 reset role;
 select t.eq('history kept (seed + 1)', (select count(*) from public.rate_history where currency = 'KES')::text, '2');
+
+-- Guards, bootstrap, reconciliation, demo data
+select t.expect_fail($q$update public.transactions set service = 'x'$q$, 'append-only');
+set role authenticated; set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+select t.eq('bootstrap returns profile', (public.app_bootstrap()->'profile'->>'currency'), 'KES');
+select t.eq('bootstrap returns country services', json_array_length(public.app_bootstrap()->'services')::text, '15');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000002';
+do $$ begin for i in 1..8 loop perform public.pay_service('ug-mtn', '0771234567', 900); end loop; end $$;
+select t.expect_fail($q$select public.pay_service('ug-mtn','0771234567',900)$q$, 'Too many payments');
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values ('aaaaaaaa-0000-0000-0000-000000000003', 'c@x.com', '{"full_name":"Chidi","country":"KE"}');
+set role authenticated; set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000003';
+select public.seed_demo();
+select t.eq('sample activity loaded', (select count(*) from public.transactions)::text, '10');
+select t.expect_fail($q$select public.seed_demo()$q$, 'empty wallet');
+reset role;
+select t.eq('ledger matches every wallet', (select count(*) from public.reconciliation_report where difference <> 0 and user_id <> :L)::text, '0');
+select t.eq('reconciliation detects drift', (select difference::text from public.reconciliation_report where user_id = :L), '10.10');
+select t.eq('metrics view works', (select (count(*) > 0)::text from public.metrics_daily), 'true');

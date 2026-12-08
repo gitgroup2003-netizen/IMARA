@@ -22,7 +22,7 @@ web/                   static front end, no build step
 ## Run it
 1. Supabase > SQL Editor: run `0001_init.sql`, `0002_multicurrency.sql`, `0003_rates_and_limits.sql`, then `0004_service_categories.sql`.
 2. Authentication > Providers > Email: turn "Confirm email" off for development only.
-3. Test: `npm test` (unit tests). `npm run test:db` applies all migrations to a scratch Postgres and runs 32 checks
+3. Test: `npm install` once, then `npm test` (unit tests plus screen tests that run the real pages in a simulated browser). `npm run test:db` applies all migrations to a scratch Postgres and runs 32 checks
    (needs psql access through PG* variables). CI runs both on every push.
 4. Local preview: `npx serve web`, or drag the `web` folder onto app.netlify.com/drop.
 
@@ -35,6 +35,13 @@ web/                   static front end, no build step
 - **Balances are USD; payments are local.** Each user's currency comes from their country at
   sign-up and cannot be edited from the client.
 - **Publishable key in the client is intended.** The secret/service-role key must never be committed.
+
+## Country picker
+The country is chosen once at sign-up and sets the bill currency, so it cannot be changed from the app.
+The picker therefore never defaults silently: it guesses from the device time zone (shown as a guess, to be checked),
+leaves the box on "Select your country" when unsure, warns if a typed phone prefix (+254, +256) contradicts the
+choice, and offers a retry if the list cannot load. Password reset needs your site address added in Supabase:
+Authentication > URL Configuration > Site URL and Redirect URLs.
 
 ## Limits and tiers
 Each user has a KYC tier (`profiles.kyc_tier`). Tier 0 (Basic): $100 spent per rolling 24 hours, $200 balance cap.

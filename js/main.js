@@ -178,11 +178,28 @@ async function boot() {
   S.cat = "airtime"; homeCats(); setCat(S.cat);
   await refresh(); setView("Home");
 }
+// A failed load must never leave a hollow screen: say what happened and offer a way out.
+async function bootSafe() {
+  const nav = document.querySelector("nav"); $("bootErr").hidden = true;
+  try { await boot(); nav.hidden = false; }
+  catch (e) {
+    S.uid = null; nav.hidden = true;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    const m = String(e.message || e);
+    const why = /profile/i.test(m) ? "Your account is missing its profile, so we can’t show your wallet. This is a setup problem, not something you did."
+      : /fetch|network|failed to/i.test(m) ? "We couldn’t reach the server. Check your connection and try again."
+      : "Something went wrong while loading your wallet.";
+    $("bootMsg").innerHTML = `${esc(why)}<small>Technical detail: ${esc(m)}</small>`;
+    $("bootErr").hidden = false;
+  }
+}
+$("bootRetry").onclick = () => location.reload();
+$("bootOut").onclick = () => api.signOut();
 api.onSession(guard(async (session, ev) => {
   if (S.recovering) return;
   if (ev === "PASSWORD_RECOVERY") { S.recovering = true; $("welcome").hidden = true; $("app").hidden = true; $("reset").hidden = false; return; }
   $("welcome").hidden = !!session; $("app").hidden = !session;
   if (!session) { S.uid = null; if (!S.countries.length) await loadCountries(); return; }
   if (S.uid === session.user.id) return;
-  S.uid = session.user.id; await boot();
+  S.uid = session.user.id; await bootSafe();
 }));

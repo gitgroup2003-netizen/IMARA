@@ -13,34 +13,48 @@
 </head>
 <body>
 <div id="shell">
-<div id="toast" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 
 <section id="welcome" class="glow" hidden>
   <div class="bar"><div class="who"><span class="av">i</span>imara</div><span class="pill">Prototype</span></div>
   <h1>Money that stays steady.</h1>
-  <p>Hold dollars. Pay for airtime, power and water in shillings.</p>
+  <p>Hold dollars. Pay for airtime, power, subscriptions and more in local currency.</p><div class="vp"><span>Stable USD balance</span><span>All-in price upfront</span><span>Receipt for everything</span></div>
   <div class="glass">
     <div id="signupFields" hidden>
       <label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Amina Wanjiru">
-      <label for="country">Country</label><select id="country"></select>
-      <p class="note" id="curNote"></p>
+      <label for="country">Country</label>
+      <div class="selwrap"><select id="country" required><option value="">Loading countries…</option></select></div>
+      <p class="note" id="curNote" role="status"></p>
+      <button id="retryC" class="lk" type="button" hidden>Couldn’t load countries. Tap to retry</button>
       <label for="phone">Phone (optional)</label><input id="phone" type="tel" autocomplete="tel">
+      <p class="note warn" id="phoneNote" role="status"></p>
     </div>
     <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
     <button id="authBtn" class="btn w">Log in</button>
+    <button id="forgot" class="lk" type="button">Forgot password?</button>
     <div id="authMsg" class="msg" role="status"></div>
     <button id="toggle" class="lk" type="button">New here? Create an account</button>
+    <p class="note" style="text-align:center;margin-top:12px">Version 0.5.2 · <a href="legal.html" style="color:inherit">Terms and privacy</a></p>
   </div>
   </section>
 
+<section id="reset" class="glow" hidden>
+  <div class="glass"><h2>Set a new password</h2>
+    <label for="np">New password</label><input id="np" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <button id="npBtn" class="btn w">Save password</button><div id="npMsg" class="msg" role="status"></div></div>
+</section>
+
 <main id="app" hidden>
+  <div id="bootErr" class="boot-err" hidden role="alert"><h2>We couldn’t load your account</h2><p id="bootMsg"></p>
+    <button id="bootRetry" class="btn">Try again</button><button id="bootOut" class="btn ghost2">Sign out</button></div>
   <div id="vHome" class="view">
     <div class="glow top">
       <div class="bar"><div class="who"><span class="av" id="av"></span><span id="hi"></span></div><span class="pill">Prototype</span></div>
       <div class="lbl">Your balance</div>
       <div class="big num" id="bal">$0.00</div>
       <div class="sub" id="balLocal"></div>
+      <div class="meta" id="meta"></div>
       <div class="acts">
         <button class="act" id="aAdd"><i><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Add</span></button>
         <button class="act" id="aPay"><i><svg class="i" viewBox="0 0 24 24"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></i><span>Pay</span></button>
@@ -80,6 +94,7 @@
     <div class="sheet">
       <h2>Where it went</h2><div class="card" id="split"></div>
       <h2>All activity</h2><div class="card" id="all"></div>
+      <button id="more" class="btn" hidden>Load more</button>
     </div>
   </div>
 
@@ -87,7 +102,7 @@
     <div class="glow top" style="padding-bottom:46px"><div class="who" style="margin-top:8px"><span class="av" id="av2"></span><span id="em"></span></div></div>
     <div class="sheet">
       <div class="card" id="meInfo"></div>
-      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>.</p></div>
+      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>. Version 0.5.2.</p></div>
       <button id="out" class="btn">Sign out</button>
     </div>
   </div>

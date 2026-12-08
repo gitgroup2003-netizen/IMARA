@@ -113,3 +113,7 @@ select{appearance:none;-webkit-appearance:none}
 .note.warn{color:#FFD58A;opacity:1}
 .note.warn .lk{display:inline;margin:0 0 0 6px;font-size:inherit}
 @media (prefers-reduced-motion:reduce){.tick path{stroke-dashoffset:0}}
+/* load failure panel */
+.boot-err{padding:calc(env(safe-area-inset-top,0px) + 56px) 24px 24px;text-align:center}
+.boot-err h2{font-size:24px;margin-bottom:10px}.boot-err p{color:var(--mute);margin:0 0 6px}
+.boot-err small{display:block;color:var(--mute);margin:10px 0 18px;word-break:break-word}

@@ -20,3 +20,9 @@ export const CATEGORIES = [
 ];
 export const inCategory = (services, cat) => services.filter(s => s.category === cat);
 export const placeholderFor = (kind, dial) => kind === "email" ? "you@example.com" : kind === "phone" ? `${dial} …` : "Number on your bill";
+
+export const PALETTE = ["#0B5F58", "#E8A93B", "#2A6FDB", "#D62F2F", "#7AC143", "#8E5CF7"];
+export const segments = by => {
+  const e = Object.entries(by).sort((a, b) => b[1] - a[1]), t = e.reduce((s, [, v]) => s + v, 0);
+  return t ? e.map(([label, value], i) => ({ label, value, pct: value / t * 100, color: PALETTE[i % PALETTE.length] })) : [];
+};

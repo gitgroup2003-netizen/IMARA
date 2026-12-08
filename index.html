@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=0.5.1">
+<link rel="stylesheet" href="css/styles.css?v=0.5.2">
 </head>
 <body>
 <div id="shell">
@@ -35,7 +35,7 @@
     <button id="forgot" class="lk" type="button">Forgot password?</button>
     <div id="authMsg" class="msg" role="status"></div>
     <button id="toggle" class="lk" type="button">New here? Create an account</button>
-    <p class="note" style="text-align:center;margin-top:12px">Version 0.5.1 · <a href="legal.html" style="color:inherit">Terms and privacy</a></p>
+    <p class="note" style="text-align:center;margin-top:12px">Version 0.5.2 · <a href="legal.html" style="color:inherit">Terms and privacy</a></p>
   </div>
   </section>
 
@@ -46,6 +46,8 @@
 </section>
 
 <main id="app" hidden>
+  <div id="bootErr" class="boot-err" hidden role="alert"><h2>We couldn’t load your account</h2><p id="bootMsg"></p>
+    <button id="bootRetry" class="btn">Try again</button><button id="bootOut" class="btn ghost2">Sign out</button></div>
   <div id="vHome" class="view">
     <div class="glow top">
       <div class="bar"><div class="who"><span class="av" id="av"></span><span id="hi"></span></div><span class="pill">Prototype</span></div>
@@ -100,7 +102,7 @@
     <div class="glow top" style="padding-bottom:46px"><div class="who" style="margin-top:8px"><span class="av" id="av2"></span><span id="em"></span></div></div>
     <div class="sheet">
       <div class="card" id="meInfo"></div>
-      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>. Version 0.5.1.</p></div>
+      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>. Version 0.5.2.</p></div>
       <button id="out" class="btn">Sign out</button>
     </div>
   </div>
@@ -114,6 +116,6 @@
 </main>
 </div>
 
-<script type="module" src="js/main.js?v=0.5.1"></script>
+<script type="module" src="js/main.js?v=0.5.2"></script>
 </body>
 </html>
