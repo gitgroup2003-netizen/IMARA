@@ -9,7 +9,128 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=0.5.2">
+<style>
+:root{--ink:#0E2430;--mute:#62767E;--line:#E3EAE9;--sheet:#F4F8F7;--card:#FFF;--brand:#0B5F58;--sun:#E8A93B;--ok:#16794C;--bad:#B3261E}
+@media (prefers-color-scheme:dark){:root{--ink:#E7F0EF;--mute:#93A8AE;--line:#24424D;--sheet:#0E1F28;--card:#153140;--ok:#5FD3A0;--bad:#FF8A80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#06141B}
+body{font:16px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink)}
+#shell{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--sheet);position:relative;overflow:hidden}
+h1,h2,.num{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.glow{background:radial-gradient(110% 60% at 88% 108%,rgba(232,169,59,.6),transparent 62%),linear-gradient(172deg,#06161E 0%,#0A3C44 58%,#0B5F58 100%);color:#fff}
+.top{padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font:700 16px "Bricolage Grotesque",sans-serif}
+.pill{font-size:12px;background:rgba(232,169,59,.95);color:#2B1D00;padding:4px 10px;border-radius:99px;font-weight:600}
+.lbl{opacity:.75;font-size:14px;margin-top:22px}
+.big{font-size:54px;font-weight:700;line-height:1.1}
+.sub{opacity:.8;font-size:15px}
+.acts{display:flex;gap:22px;margin-top:22px}
+.act{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:center;padding:0}
+.act i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);margin:0 auto 6px;border:1px solid rgba(255,255,255,.22)}
+.act span{font-size:13px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{background:var(--sheet);border-radius:28px 28px 0 0;margin-top:-26px;padding:22px 18px 120px;position:relative;min-height:60dvh}
+.sheet h2{font-size:19px;margin:6px 2px 12px}
+.row2{display:flex;justify-content:space-between;align-items:baseline}
+.row2 button{background:none;border:0;color:var(--brand);font:600 14px "DM Sans";cursor:pointer;padding:4px}
+@media (prefers-color-scheme:dark){.row2 button{color:#2FB5A6}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.tiles{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.tile{flex:0 0 84px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;color:var(--ink);font:500 13px "DM Sans"}
+.tile[aria-pressed="true"]{border:2px solid var(--brand)}
+.tile b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;margin:0 auto 6px;font:700 13px "Bricolage Grotesque"}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}.tx>div:nth-child(2){flex:1;min-width:0}
+.tx small{display:block;color:var(--mute);font-size:13px}
+.tx .b{width:40px;height:40px;font-size:12px;border-radius:50%;display:grid;place-items:center;font:700 12px "Bricolage Grotesque";flex:none}
+.amt{text-align:right;font-weight:600}.pos{color:var(--ok)}
+.view{display:none}.view.on{display:block}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:13px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.btn{font:600 16px "DM Sans";border:0;border-radius:99px;padding:15px 18px;cursor:pointer;background:#0A1A22;color:#fff;width:100%;margin-top:16px}
+.btn.w{background:#fff;color:#0A1A22}
+.btn:disabled{opacity:.55}
+.quote{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sheet);border-left:4px solid var(--sun)}
+.quote b{font:700 22px "Bricolage Grotesque"}
+.msg{margin-top:12px;font-size:14px;color:var(--bad)}.msg.good{color:var(--ok)}
+.rc{text-align:center}.tick{width:58px;height:58px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:4px auto 10px}
+.rc .num{font-size:34px;font-weight:700}
+.rows{margin:16px 0 0;text-align:left}.rw{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rw:last-child{border:0}.rw span:first-child{color:var(--mute)}
+.sp{height:10px;border-radius:99px;background:var(--line);margin:6px 0 12px;overflow:hidden}.sp i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--sun));border-radius:99px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(398px,calc(100% - 28px));display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);z-index:5}
+nav button{background:none;border:0;color:var(--mute);font:500 11px "DM Sans";padding:6px 14px;border-radius:99px;cursor:pointer;display:grid;justify-items:center;gap:2px}
+nav button[aria-current="page"]{color:#fff;background:var(--brand)}
+#welcome{min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 28px) 24px 28px;display:flex;flex-direction:column}
+#welcome h1{font-size:44px;line-height:1.05;margin-top:12vh}
+#welcome p{opacity:.85;max-width:30ch}
+.glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:6px 16px 18px;margin-top:auto;backdrop-filter:blur(8px)}
+.glass input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.glass input::placeholder{color:rgba(255,255,255,.6)}
+.glass .msg{color:#FFD2CD}.glass .msg.good{color:#B8F2D6}
+.lk{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;margin:14px auto 0;display:block;cursor:pointer}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);background:#0A1A22;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:9}
+[hidden]{display:none!important}
+select{appearance:none;-webkit-appearance:none}
+.glass select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.glass select option{color:#0E2430}
+.note{font-size:13px;opacity:.8;margin:6px 0 0}
+.glass>label:first-child,#signupFields>label:first-child{margin-top:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.cat{flex:none;font:600 14px "DM Sans",sans-serif;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cat[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.ver{text-align:center;font-size:12px;color:#fff;opacity:.6;margin:14px 0 0}
+/* v0.5 visual upgrade */
+.glow{position:relative;overflow:hidden;background:radial-gradient(120% 70% at 88% 112%,rgba(232,169,59,.7),transparent 58%),radial-gradient(80% 55% at 0% 0%,rgba(47,181,166,.4),transparent 60%),linear-gradient(172deg,#05131A 0%,#0A3C44 58%,#0B5F58 100%)}
+.glow::after{content:"";position:absolute;right:-110px;bottom:-190px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,216,130,.55),transparent 66%);animation:rise 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes rise{to{transform:translate(-36px,-46px) scale(1.18)}}
+.glow>*{position:relative;z-index:1}
+.big{font-size:60px;background:linear-gradient(180deg,#fff 20%,#BFEDE6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.vp{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.meta span,.vp span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.act i{width:58px;height:58px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .15s}
+.act:active i{transform:scale(.9)}
+.sheet{box-shadow:0 -14px 40px rgba(0,0,0,.2)}
+.card,.tile{border:0;box-shadow:0 8px 26px rgba(8,40,44,.09)}
+.tile{transition:transform .15s,box-shadow .15s}.tile:active{transform:scale(.95)}
+.tile b{width:48px;height:48px;box-shadow:inset 0 -8px 14px rgba(0,0,0,.14)}
+.tile[aria-pressed="true"]{box-shadow:0 0 0 2px var(--brand),0 8px 26px rgba(8,40,44,.12)}
+.view.on .sheet>*{animation:up .5s both}
+.view.on .sheet>*:nth-child(2){animation-delay:.06s}.view.on .sheet>*:nth-child(3){animation-delay:.12s}.view.on .sheet>*:nth-child(4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.sk{border-radius:12px;background:linear-gradient(90deg,var(--line) 25%,rgba(255,255,255,.45) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:10px 4px}.empty b{font:700 18px "Bricolage Grotesque",sans-serif}.empty p{color:var(--mute);margin:6px 0 0;font-size:15px}.empty .btn{margin-top:14px}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(3,12,16,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.pop{width:min(430px,100%);background:var(--card);border-radius:28px 28px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom,0px) + 22px);animation:slide .28s ease-out}
+.pop h2{font-size:22px}.amt2{font-size:44px;font-weight:700;color:var(--brand);margin:6px 0 4px}
+@keyframes slide{from{transform:translateY(60px);opacity:0}}
+.ghost2{background:transparent;color:var(--mute);margin-top:6px}
+.tick{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.tick path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .45s .2s forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes draw{to{stroke-dashoffset:0}}
+.donut{display:flex;gap:18px;align-items:center}.donut svg{width:130px;height:130px;transform:rotate(-90deg);flex:none}
+.legend{flex:1;min-width:0;font-size:14px}.legend div{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#reset{min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 28px) 24px 28px;display:flex;flex-direction:column;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* country picker */
+.selwrap{position:relative}
+.selwrap::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.glass select{padding-right:42px;min-height:48px;color-scheme:dark;cursor:pointer}
+.glass select option{background:#0A2A31;color:#fff}
+.note.warn{color:#FFD58A;opacity:1}
+.note.warn .lk{display:inline;margin:0 0 0 6px;font-size:inherit}
+@media (prefers-reduced-motion:reduce){.tick path{stroke-dashoffset:0}}
+/* load failure panel */
+.boot-err{padding:calc(env(safe-area-inset-top,0px) + 56px) 24px 24px;text-align:center}
+.boot-err h2{font-size:24px;margin-bottom:10px}.boot-err p{color:var(--mute);margin:0 0 6px}
+.boot-err small{display:block;color:var(--mute);margin:10px 0 18px;word-break:break-word}
+
+</style>
 </head>
 <body>
 <div id="shell">
@@ -35,7 +156,7 @@
     <button id="forgot" class="lk" type="button">Forgot password?</button>
     <div id="authMsg" class="msg" role="status"></div>
     <button id="toggle" class="lk" type="button">New here? Create an account</button>
-    <p class="note" style="text-align:center;margin-top:12px">Version 0.5.2 · <a href="legal.html" style="color:inherit">Terms and privacy</a></p>
+    <p class="note" style="text-align:center;margin-top:12px">Version 0.5.3 · <a href="#legal" onclick="document.getElementById('legalDlg').showModal();return false" style="color:inherit">Terms and privacy</a></p>
   </div>
   </section>
 
@@ -102,7 +223,7 @@
     <div class="glow top" style="padding-bottom:46px"><div class="who" style="margin-top:8px"><span class="av" id="av2"></span><span id="em"></span></div></div>
     <div class="sheet">
       <div class="card" id="meInfo"></div>
-      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>. Version 0.5.2.</p></div>
+      <div class="card"><h2 style="margin-top:0">About this prototype</h2><p style="color:var(--mute);margin:0">Imara is an early test version. All money shown is fake and nothing is sent to real providers. It is not a licensed payment service.</p><p style="color:var(--mute);margin:10px 0 0;font-size:13px">Exchange rates by <a href="https://www.exchangerate-api.com" rel="noopener" style="color:inherit">ExchangeRate-API</a>. Version 0.5.3.</p></div>
       <button id="out" class="btn">Sign out</button>
     </div>
   </div>
@@ -116,6 +237,315 @@
 </main>
 </div>
 
-<script type="module" src="js/main.js?v=0.5.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+const { round2,usd,money,quote,esc,CATEGORIES,inCategory,placeholderFor,PALETTE,segments } = (() => {
+// Pure helpers (no DOM) so they can be unit-tested in Node.
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const usd = n => "$" + Number(n).toFixed(2);
+const money = (n, c) => {
+  const d = c?.decimals ?? 0;
+  return `${c?.symbol ?? ""} ${Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`.trim();
+};
+// Mirrors pay_service() in the database. The server is the source of truth.
+const quote = (amountLocal, perUsd, feeRate) => {
+  const base = round2(amountLocal / perUsd), fee = round2(base * feeRate);
+  return { base, fee, total: round2(base + fee) };
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const CATEGORIES = [
+  { id: "airtime", label: "Airtime & data", color: "#F2C230", text: "#2B2300", badge: "A" },
+  { id: "bills", label: "Bills", color: "#2A6FDB", text: "#ffffff", badge: "B" },
+  { id: "send", label: "Send money", color: "#0B5F58", text: "#ffffff", badge: "S" },
+  { id: "online", label: "Online & subscriptions", color: "#E50914", text: "#ffffff", badge: "O" }
+];
+const inCategory = (services, cat) => services.filter(s => s.category === cat);
+const placeholderFor = (kind, dial) => kind === "email" ? "you@example.com" : kind === "phone" ? `${dial} …` : "Number on your bill";
+
+const PALETTE = ["#0B5F58", "#E8A93B", "#2A6FDB", "#D62F2F", "#7AC143", "#8E5CF7"];
+const segments = by => {
+  const e = Object.entries(by).sort((a, b) => b[1] - a[1]), t = e.reduce((s, [, v]) => s + v, 0);
+  return t ? e.map(([label, value], i) => ({ label, value, pct: value / t * 100, color: PALETTE[i % PALETTE.length] })) : [];
+};
+
+return { round2, usd, money, quote, esc, CATEGORIES, inCategory, placeholderFor, PALETTE, segments };})();
+const { detectCountry,dialMatch,phoneHint,countryLabel } = (() => {
+// Pure helpers for the country picker (no DOM), unit tested in Node.
+const TZ = {
+  "Africa/Kampala": "UG", "Africa/Nairobi": "KE", "Africa/Dar_es_Salaam": "TZ",
+  "Africa/Kigali": "RW", "Africa/Lagos": "NG", "Africa/Accra": "GH"
+};
+// Best-effort guess from the device time zone. Returns "" when unsure or the country is not offered.
+const detectCountry = (tz, countries) => {
+  const code = TZ[tz];
+  return countries.some(c => c.code === code) ? code : "";
+};
+// Which country does a typed phone number belong to? Only judges numbers that start with + or 00.
+const dialMatch = (phone, countries) => {
+  const p = String(phone || "").replace(/[\s()-]/g, "").replace(/^00/, "+");
+  if (!p.startsWith("+")) return null;
+  return [...countries].sort((a, b) => b.dial.length - a.dial.length).find(c => p.startsWith(c.dial)) || null;
+};
+// A country the number points to, but only when it differs from the one selected.
+const phoneHint = (phone, selected, countries) => {
+  const m = dialMatch(phone, countries);
+  return m && m.code !== selected ? m : null;
+};
+const countryLabel = c => `${c.name} (${c.dial})`;
+
+return { detectCountry, dialMatch, phoneHint, countryLabel };})();
+const api = (() => {const createClient = window.supabase.createClient; const SUPABASE_URL = "https://vgbqgvabpytyghwoqyxg.supabase.co", SUPABASE_KEY = "sb_publishable_soAJXA9ucr_gAtpDrbwqBQ_hY4G44g3";
+// Data-access layer: every call to Supabase lives here.
+
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+
+const listCountries = () => db.from("countries").select("*").order("name").then(ok);
+const listCurrencies = () => db.from("currencies").select("*").then(ok);
+const getServices = country => db.from("services").select("*").eq("country", country).order("sort").then(ok);
+const getProfile = () => db.from("profiles").select("*").maybeSingle().then(ok);
+const getWallet = () => db.from("wallets").select("balance_usd").maybeSingle().then(ok);
+const getFeeRate = async () => Number((await db.from("settings").select("value").eq("key", "fee_rate").maybeSingle().then(ok))?.value ?? 0.01);
+const listTx = before => {
+  let q = db.from("transactions").select("*").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(30);
+  if (before) q = q.or(`created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},id.lt.${before.id})`);
+  return q.then(ok);
+};
+const bootstrap = () => db.rpc("app_bootstrap").then(ok);
+const seedDemo = () => db.rpc("seed_demo").then(ok);
+const resetPassword = email => db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(ok);
+const updatePassword = password => db.auth.updateUser({ password }).then(ok);
+const getLimits = () => db.rpc("my_limits").then(ok);
+const testDeposit = amount => db.rpc("test_deposit", { p_amount: amount }).then(ok);
+const pay = ({ serviceId, recipient, amount, idem }) =>
+  db.rpc("pay_service", { p_service_id: serviceId, p_recipient: recipient, p_amount_local: amount, p_idem: idem }).then(ok);
+
+const signUp = async ({ email, password, fullName, country, phone }) =>
+  ok(await db.auth.signUp({ email, password, options: { data: { full_name: fullName, country, phone } } }));
+const signIn = async (email, password) => ok(await db.auth.signInWithPassword({ email, password }));
+const signOut = () => db.auth.signOut();
+const onSession = cb => {
+  db.auth.getSession().then(({ data }) => cb(data.session, "INITIAL"));
+  db.auth.onAuthStateChange((e, s) => cb(s, e));
+};
+
+return { db, listCountries, listCurrencies, getServices, getProfile, getWallet, getFeeRate, listTx, bootstrap, seedDemo, resetPassword, updatePassword, getLimits, testDeposit, pay, signUp, signIn, signOut, onSession };})();
+// UI controller. Talks to the backend only through api.js.
+
+
+
+const $ = id => document.getElementById(id);
+const S = { signup: false, recovering: false, autoCountry: "", uid: null, profile: null, countries: [], curMap: {}, services: [], svc: null, fee: 0.01, txs: [], idem: crypto.randomUUID() };
+const cur = () => S.curMap[S.profile.currency];
+const newKey = () => { S.idem = crypto.randomUUID(); };
+const toast = m => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200); };
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+
+/* ---------- welcome / auth ---------- */
+const setDial = () => {
+  const c = S.countries.find(x => x.code === $("country").value);
+  $("phone").placeholder = c ? c.dial + " …" : "Phone (optional)";
+  $("curNote").textContent = !c
+    ? "Choose where you live. This sets the currency you pay bills in, and it can’t be changed later."
+    : `You will pay bills in ${c.currency}. ${S.autoCountry === c.code ? "We guessed this from your device, so please check it. " : ""}It can’t be changed later.`;
+  checkPhone();
+};
+function checkPhone() {
+  const m = phoneHint($("phone").value, $("country").value, S.countries), n = $("phoneNote");
+  n.innerHTML = m ? `That number starts with ${esc(m.dial)}, which is ${esc(m.name)}.<button type="button" class="lk" id="swC">Use ${esc(m.name)}</button>` : "";
+  if (m) $("swC").onclick = () => { $("country").value = m.code; setDial(); };
+}
+function fillCountries() {
+  const auto = detectCountry(Intl.DateTimeFormat().resolvedOptions().timeZone, S.countries);
+  $("country").innerHTML = `<option value="">Select your country</option>` + S.countries.map(c => `<option value="${esc(c.code)}">${esc(countryLabel(c))}</option>`).join("");
+  S.autoCountry = auto; $("country").value = auto; $("retryC").hidden = true; setDial();
+}
+async function loadCountries() {
+  $("curNote").textContent = "Loading countries…"; $("retryC").hidden = true;
+  try { S.countries = await api.listCountries(); if (!S.countries.length) throw new Error("empty"); fillCountries(); }
+  catch { $("country").innerHTML = `<option value="">Countries unavailable</option>`; $("curNote").textContent = ""; $("retryC").hidden = false; }
+}
+$("retryC").onclick = loadCountries;
+$("country").onchange = setDial;
+$("phone").addEventListener("input", checkPhone);
+$("toggle").onclick = () => {
+  S.signup = !S.signup;
+  $("signupFields").hidden = !S.signup;
+  $("authBtn").textContent = S.signup ? "Create account" : "Log in";
+  $("toggle").textContent = S.signup ? "Already have an account? Log in" : "New here? Create an account";
+  $("pw").autocomplete = S.signup ? "new-password" : "current-password";
+  $("forgot").hidden = S.signup;
+  $("authMsg").textContent = "";
+};
+$("authBtn").onclick = async () => {
+  const m = $("authMsg"), btn = $("authBtn"); m.className = "msg"; m.textContent = "Please wait…"; btn.disabled = true;
+  try {
+    const email = $("email").value.trim(), pw = $("pw").value;
+    if (S.signup) {
+      const fullName = $("fullName").value.trim();
+      if (fullName.length < 2) throw new Error("Enter your full name");
+      if (!$("country").value) throw new Error("Choose your country");
+      if (pw.length < 8) throw new Error("Use a password with at least 8 characters");
+      const d = await api.signUp({ email, password: pw, fullName, country: $("country").value, phone: $("phone").value.trim() });
+      if (!d.session) { m.className = "msg good"; m.textContent = "Check your email to confirm your account, then log in."; return; }
+    } else await api.signIn(email, pw);
+    m.textContent = "";
+  } catch (e) {
+    m.textContent = /database error/i.test(e.message) ? "Sign-up failed. Check your details and try again." : e.message;
+  } finally { btn.disabled = false; }
+};
+$("forgot").onclick = guard(async () => {
+  const email = $("email").value.trim(), m = $("authMsg");
+  if (!email) { m.className = "msg"; m.textContent = "Enter your email above first."; return; }
+  await api.resetPassword(email);
+  m.className = "msg good"; m.textContent = "If an account exists for that email, a reset link is on its way.";
+});
+$("npBtn").onclick = async () => {
+  const pw = $("np").value, m = $("npMsg");
+  if (pw.length < 8) { m.textContent = "Use at least 8 characters"; return; }
+  try { await api.updatePassword(pw); location.replace(location.pathname); } catch (e) { m.textContent = e.message; }
+};
+$("out").onclick = () => api.signOut();
+
+/* ---------- navigation ---------- */
+function setView(v) {
+  document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v" + v));
+  document.querySelectorAll("nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  window.scrollTo(0, 0);
+}
+document.querySelector("nav").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
+$("aPay").onclick = () => setView("Pay"); $("aHis").onclick = () => setView("Act"); $("seeAll").onclick = () => setView("Act");
+
+/* ---------- services & quote ---------- */
+function drawCats() {
+  $("cats").innerHTML = CATEGORIES.map(c => `<button class="cat" data-c="${c.id}" aria-pressed="${c.id === S.cat}">${esc(c.label)}</button>`).join("");
+}
+$("cats").onclick = e => { const b = e.target.closest(".cat"); if (b) setCat(b.dataset.c); };
+function setCat(c) {
+  S.cat = c; drawCats();
+  const list = inCategory(S.services, c), s = list.find(x => x.id === S.svc?.id) || list[0];
+  if (s) pickSvc(s.id); else $("payTiles").innerHTML = `<p style="color:var(--mute)">Nothing here yet for your country.</p>`;
+}
+function homeCats() {
+  $("homeTiles").innerHTML = CATEGORIES.map(c => `<button class="tile" data-c="${c.id}"><b style="background:${c.color};color:${c.text}">${c.badge}</b>${esc(c.label)}</button>`).join("");
+  $("homeTiles").onclick = e => { const b = e.target.closest(".tile"); if (b) { setCat(b.dataset.c); setView("Pay"); } };
+}
+function tiles(el, pick) {
+  el.innerHTML = inCategory(S.services, S.cat).map(x => `<button class="tile" data-id="${esc(x.id)}" aria-pressed="${x.id === S.svc?.id}"><b style="background:${esc(x.color)};color:${esc(x.text_color)}">${esc(x.badge)}</b>${esc(x.short)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".tile"); if (b) pick(b.dataset.id); };
+}
+function pickSvc(id) {
+  S.svc = S.services.find(x => x.id === id) || S.services[0];
+  const dial = S.countries.find(c => c.code === S.profile.country)?.dial ?? "";
+  $("rcpL").textContent = S.svc.field_label;
+  $("rcp").placeholder = placeholderFor(S.svc.input_kind, dial);
+  $("rcp").type = S.svc.input_kind === "email" ? "email" : S.svc.input_kind === "phone" ? "tel" : "text";
+  tiles($("payTiles"), pickSvc); newKey();
+}
+function renderQuote() {
+  const a = Number($("amt").value), c = cur(), q = $("quote");
+  if (!a || a < c.per_usd * 0.25) { q.hidden = true; return; }
+  const r = quote(a, c.per_usd, S.fee);
+  q.hidden = false;
+  q.innerHTML = `You pay <b>${usd(r.total)}</b><br><small>Rate: ${money(c.per_usd, c)} per $1 (updated ${new Date(c.updated_at).toLocaleDateString()}). Fee: ${usd(r.fee)}</small>`;
+}
+$("amt").addEventListener("input", () => { renderQuote(); newKey(); });
+$("rcp").addEventListener("input", newKey);
+
+/* ---------- data ---------- */
+const txRow = t => {
+  const dep = t.kind === "deposit", s = S.services.find(x => x.name === t.service) || { color: "#0B5F58", text_color: "#fff", badge: "+" };
+  const c = S.curMap[t.currency];
+  return `<div class="tx"><div class="b" style="background:${esc(s.color)};color:${esc(s.text_color)}">${esc(s.badge)}</div>
+    <div>${esc(t.service)}<small>${esc(t.recipient || "Test deposit")} · ${new Date(t.created_at).toLocaleDateString()}</small></div>
+    <div class="amt ${dep ? "pos" : ""}">${dep ? "+" : "−"}${usd(t.amount_usd)}${dep ? "" : `<small>${money(t.amount_local, c)}</small>`}</div></div>`;
+};
+const none = `<p style="color:var(--mute);margin:4px 0">Nothing yet. Tap Add to get test dollars, then pay a bill.</p>`;
+async function loadWallet() {
+  const [w, lim] = await Promise.all([api.getWallet(), api.getLimits().catch(() => null)]), b = Number(w?.balance_usd || 0);
+  const left = lim ? Math.max(0, lim.daily_limit_usd - lim.spent_24h_usd) : null;
+  $("bal").textContent = usd(b);
+  $("balLocal").textContent = "About " + money(b * cur().per_usd, cur()) + (left === null ? "" : ` · ${usd(left)} left to spend today`);
+  renderQuote();
+}
+async function loadTx() {
+  S.txs = await api.listTx();
+  $("recent").innerHTML = S.txs.length ? S.txs.slice(0, 3).map(txRow).join("") : none;
+  $("all").innerHTML = S.txs.length ? S.txs.map(txRow).join("") : none;
+  const now = new Date(), pays = S.txs.filter(t => t.kind === "payment" && new Date(t.created_at).getMonth() === now.getMonth() && new Date(t.created_at).getFullYear() === now.getFullYear());
+  const totU = pays.reduce((a, t) => a + Number(t.amount_usd), 0), totL = pays.filter(t => t.currency === cur().code).reduce((a, t) => a + Number(t.amount_local), 0);
+  $("spent").textContent = usd(totU); $("spentLocal").textContent = money(totL, cur());
+  const by = {}; pays.forEach(t => by[t.service] = (by[t.service] || 0) + Number(t.amount_usd));
+  const max = Math.max(0, ...Object.values(by));
+  $("split").innerHTML = max ? Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row2"><span>${esc(k)}</span><b>${usd(v)}</b></div><div class="sp"><i style="width:${Math.round(v / max * 100)}%"></i></div>`).join("") : `<p style="color:var(--mute);margin:4px 0">No payments this month yet.</p>`;
+}
+const refresh = () => Promise.all([loadWallet(), loadTx()]);
+
+/* ---------- actions ---------- */
+$("aAdd").onclick = guard(async () => { await api.testDeposit(10); toast("Added $10 test dollars"); await refresh(); });
+$("payBtn").onclick = async () => {
+  const m = $("payMsg"), b = $("payBtn"), to = $("rcp").value.trim(); m.textContent = ""; b.disabled = true;
+  try {
+    const r = await api.pay({ serviceId: S.svc.id, recipient: to, amount: Number($("amt").value), idem: S.idem });
+    const c = S.curMap[r.currency], row = (a, v) => `<div class="rw"><span>${a}</span><span>${v}</span></div>`;
+    $("rcAmt").textContent = money(r.amount_local, c);
+    $("rcRows").innerHTML = row("Service", esc(r.service)) + row("To", esc(to)) + row("You spent", usd(r.total_usd)) + row("Fee included", usd(r.fee_usd)) + row("Rate", `${money(r.rate, c)} per $1`) + row("Time", new Date().toLocaleString());
+    $("form").hidden = true; $("receipt").hidden = false; newKey(); await refresh();
+  } catch (e) { m.textContent = e.message; } finally { b.disabled = false; }
+};
+$("done").onclick = () => { $("amt").value = ""; $("quote").hidden = true; $("receipt").hidden = true; $("form").hidden = false; setView("Home"); };
+
+/* ---------- session lifecycle ---------- */
+async function boot() {
+  const [profile, curs, fee] = await Promise.all([api.getProfile(), api.listCurrencies(), api.getFeeRate()]);
+  if (!profile) throw new Error("Profile missing. Run migration 0002, then sign up again.");
+  if (!S.countries.length) S.countries = await api.listCountries();
+  S.profile = profile; S.fee = fee; S.curMap = Object.fromEntries(curs.map(c => [c.code, c]));
+  S.services = await api.getServices(profile.country);
+  const first = profile.full_name.split(" ")[0], c = cur(), co = S.countries.find(x => x.code === profile.country);
+  $("hi").textContent = "Hello, " + first; $("av").textContent = $("av2").textContent = first.charAt(0).toUpperCase(); $("em").textContent = profile.full_name;
+  $("meInfo").innerHTML = `<div class="rw"><span>Country</span><span>${esc(co?.name)}</span></div><div class="rw"><span>Pays bills in</span><span>${esc(c.code)}</span></div><div class="rw"><span>Phone</span><span>${esc(profile.phone || "Not set")}</span></div>`;
+  $("amtL").textContent = "Amount in " + c.code; $("amt").placeholder = String(Math.round(c.per_usd * 3 / 100) * 100);
+  S.cat = "airtime"; homeCats(); setCat(S.cat);
+  await refresh(); setView("Home");
+}
+// A failed load must never leave a hollow screen: say what happened and offer a way out.
+async function bootSafe() {
+  const nav = document.querySelector("nav"); $("bootErr").hidden = true;
+  try { await boot(); nav.hidden = false; }
+  catch (e) {
+    S.uid = null; nav.hidden = true;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    const m = String(e.message || e);
+    const why = /profile/i.test(m) ? "Your account is missing its profile, so we can’t show your wallet. This is a setup problem, not something you did."
+      : /fetch|network|failed to/i.test(m) ? "We couldn’t reach the server. Check your connection and try again."
+      : "Something went wrong while loading your wallet.";
+    $("bootMsg").innerHTML = `${esc(why)}<small>Technical detail: ${esc(m)}</small>`;
+    $("bootErr").hidden = false;
+  }
+}
+$("bootRetry").onclick = () => location.reload();
+$("bootOut").onclick = () => api.signOut();
+api.onSession(guard(async (session, ev) => {
+  if (S.recovering) return;
+  if (ev === "PASSWORD_RECOVERY") { S.recovering = true; $("welcome").hidden = true; $("app").hidden = true; $("reset").hidden = false; return; }
+  $("welcome").hidden = !!session; $("app").hidden = !session;
+  if (!session) { S.uid = null; if (!S.countries.length) await loadCountries(); return; }
+  if (S.uid === session.user.id) return;
+  S.uid = session.user.id; await bootSafe();
+}));
+
+})();
+</script>
+<dialog id="legalDlg" style="max-width:560px;width:calc(100% - 32px);border:0;border-radius:18px;padding:22px;background:#fff;color:#0E2430"><div style="font:15px/1.6 system-ui,sans-serif"><h1>Terms and privacy</h1>
+<p style="background:#FFF3D6;border-left:6px solid #E8A93B;padding:12px 16px;border-radius:8px"><b>Draft for the prototype. Not legal advice.</b> Replace with text from a qualified lawyer before real users or real money.</p>
+<h2>Test mode</h2><p>Imara is a prototype. All balances are fake, no real payments are made, and it is not a licensed payment service.</p>
+<h2>What we collect</h2><p>Your name, email, optional phone number, country, and your test activity. We use it only to run the prototype.</p>
+<h2>Who sees it</h2><p>Only you and the Imara team. Row-level security stops users reading each other’s data. We do not sell data.</p>
+<h2>Your choices</h2><p>Ask us to delete your account and data at any time: [contact email].</p>
+<button class="btn" style="margin-top:12px" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 </body>
 </html>

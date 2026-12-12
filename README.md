@@ -26,6 +26,10 @@ web/                   static front end, no build step
    (needs psql access through PG* variables). CI runs both on every push.
 4. Local preview: `npx serve web`, or drag the `web` folder onto app.netlify.com/drop.
 
+## One-file build
+`npm run build` writes `dist/index.html`: the whole app (CSS, JS, terms) in a single file. Upload just that file to the
+top level of the GitHub repo and GitHub Pages serves it. No folders to get wrong.
+
 ## Design decisions
 - **Security boundary is the database.** Row Level Security lets users read only their own rows.
   Nobody can write balances from the browser; money moves only through `security definer`
